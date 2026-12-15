@@ -34,11 +34,16 @@ components:
     Health:
       type: object
       additionalProperties: false
-      required: [status]
+      required: [status, version]
       properties:
         status:
           type: string
           enum: [ok]
+        version:
+          type: string
+          description: SHA git court du code déployé, dev hors déploiement.
+          pattern: '^([0-9a-f]{7,40}|dev)$'
+          example: 2d493a6
     Problem:
       type: object
       additionalProperties: false

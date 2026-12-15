@@ -25,12 +25,21 @@ final class ApplicationTest extends TestCase
 {
     use OpenApiAssertions;
 
+    private const string VERSION = 'abc1234';
+
     public function testLeHealthcheckRepond200(): void
     {
         $response = self::send('GET', '/v1/health');
 
         self::assertSame(200, $response->getStatusCode());
-        self::assertSame(['status' => 'ok'], self::decode($response));
+        self::assertSame(['status' => 'ok', 'version' => self::VERSION], self::decode($response));
+    }
+
+    public function testLeHealthcheckAccepteLaVersionDev(): void
+    {
+        $response = self::send('GET', '/v1/health', app: ApplicationFactory::create('dev'));
+
+        self::assertSame(['status' => 'ok', 'version' => 'dev'], self::decode($response));
     }
 
     public function testUneRouteInconnueRenvoie404(): void
@@ -65,7 +74,7 @@ final class ApplicationTest extends TestCase
 
     public function testUneErreurInterneNeFuitPas(): void
     {
-        $app = ApplicationFactory::create();
+        $app = ApplicationFactory::create(self::VERSION);
         // Remplace le contrôleur d'une route du contrat par une panne imprévue.
         $app->getRouteCollector()->getNamedRoute('health')->setCallable(
             static fn(): never => throw new RuntimeException('mot de passe secret'),
@@ -93,7 +102,9 @@ final class ApplicationTest extends TestCase
     /** @return iterable<string, array{string, ResponseInterface, string}> */
     public static function reponsesHorsContrat(): iterable
     {
-        yield 'corps non conforme' => ['/v1/health', self::json(200, 'application/json', '{"status":"ko"}'), 'Réponse non conforme au contrat'];
+        yield 'corps non conforme' => ['/v1/health', self::json(200, 'application/json', '{"status":"ko","version":"abc1234"}'), 'Réponse non conforme au contrat'];
+        yield 'version absente' => ['/v1/health', self::json(200, 'application/json', '{"status":"ok"}'), 'Réponse non conforme au contrat'];
+        yield 'version mal formée' => ['/v1/health', self::json(200, 'application/json', '{"status":"ok","version":"1.0"}'), 'Réponse non conforme au contrat'];
         yield 'succès absent du contrat' => ['/v1/inconnue', self::json(200, 'application/json', '{}'), 'Opération absente du contrat'];
         yield 'erreur incomplète' => ['/v1/inconnue', self::json(404, 'application/problem+json', '{"status":404}'), 'Erreur non conforme au schéma Problem'];
         yield 'erreur au mauvais format' => ['/v1/inconnue', self::json(404, 'application/json', '{}'), 'Content-Type d\'erreur inattendu'];
@@ -114,7 +125,7 @@ final class ApplicationTest extends TestCase
     private static function send(string $method, string $path, string $accept = '*/*', ?App $app = null): ResponseInterface
     {
         $request = (new ServerRequestFactory())->createServerRequest($method, $path)->withHeader('Accept', $accept);
-        $response = ($app ?? ApplicationFactory::create())->handle($request);
+        $response = ($app ?? ApplicationFactory::create(self::VERSION))->handle($request);
 
         self::assertResponseMatchesContract($request, $response);
 

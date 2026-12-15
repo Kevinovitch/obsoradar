@@ -9,6 +9,8 @@ services:
     environment:
       BREF_RUNTIME: fpm
       HANDLER: public/index.php
+      # Transmise depuis le shell si elle y est définie (ADR 0012).
+      APP_VERSION:
 
   dynamodb:
     # Données en mémoire, joignable depuis l'API sur http://dynamodb:8000.
