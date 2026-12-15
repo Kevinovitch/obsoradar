@@ -9,10 +9,37 @@
         "slim/psr7": "^1.8",
         "slim/slim": "^4.16"
     },
+    "require-dev": {
+        "deptrac/deptrac": "^4.7",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.5"
+    },
     "autoload": {
         "psr-4": {
             "Obsoradar\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Obsoradar\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "cs": "php-cs-fixer check --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "stan": "phpstan analyse --no-progress",
+        "deptrac": "deptrac analyse --no-progress",
+        "test": "phpunit",
+        "test:coverage": "@php -d zend_extension=xdebug.so -d xdebug.mode=coverage vendor/bin/phpunit --coverage-text",
+        "qa": [
+            "@cs",
+            "@stan",
+            "@deptrac",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true
