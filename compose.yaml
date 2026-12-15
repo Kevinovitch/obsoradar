@@ -1,0 +1,15 @@
+services:
+  api:
+    # Version exacte : le tag « 3 » pointe sur la même image que 4.0.0-beta1.
+    image: bref/php-85-dev:3.0.12
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/var/task
+    environment:
+      BREF_RUNTIME: fpm
+      HANDLER: public/index.php
+
+  dynamodb:
+    # Données en mémoire, joignable depuis l'API sur http://dynamodb:8000.
+    image: amazon/dynamodb-local:3.3.2
