@@ -19,7 +19,7 @@ Le code est réparti en trois couches, et les dépendances pointent vers le doma
 | `src/Application` | cas d'usage | Domain |
 | `src/Infrastructure` | HTTP (Slim) et adaptateurs | Domain, Application, bibliothèques externes |
 
-Chaque service externe est un adaptateur derrière un port : `EndOfLifeProvider`, `VulnerabilityProvider`, `PackageRegistry`, `AnalysisRepository`, `Cache` et `Clock`. Les ports et leurs adaptateurs sont créés par les tickets qui en ont besoin.
+Chaque service externe est un adaptateur derrière un port : `EndOfLifeProvider`, `VulnerabilityProvider`, `PackageRegistry`, `AnalysisRepository`, `Cache` et `Clock`. Les ports et leurs adaptateurs sont créés par les tickets qui en ont besoin. Les ports vivent dans `src/Application/Port`, avec les types de résultat qu'ils renvoient.
 
 Deptrac vérifie ces règles dans `composer qa`, donc sur chaque PR. Les classes natives de PHP restent permises partout.
 
