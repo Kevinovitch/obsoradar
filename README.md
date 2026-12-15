@@ -15,7 +15,7 @@ docker compose run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/compose
 docker compose up -d
 ```
 
-L'API répond sur <http://localhost:8000>. Elle n'expose encore aucune route : une page 404 de Slim est la réponse attendue.
+L'API répond sur <http://localhost:8000/v1/health>. Ses routes et son format d'erreur sont décrits dans [openapi.yaml](openapi.yaml).
 
 Arrêter les services :
 
