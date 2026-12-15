@@ -1,0 +1,30 @@
+deptrac:
+  paths:
+    - ./src
+  cache_file: .cache/deptrac.cache
+  layers:
+    - name: Domain
+      collectors:
+        - type: classLike
+          value: ^Obsoradar\\Domain\\.*
+    - name: Application
+      collectors:
+        - type: classLike
+          value: ^Obsoradar\\Application\\.*
+    - name: Infrastructure
+      collectors:
+        - type: classLike
+          value: ^Obsoradar\\Infrastructure\\.*
+    # Toute classe à espace de noms hors du projet : Slim, PSR, Guzzle, AWS…
+    - name: Vendor
+      collectors:
+        - type: classLike
+          value: ^(?!Obsoradar\\).+\\.+
+  ruleset:
+    Domain: ~
+    Application:
+      - Domain
+    Infrastructure:
+      - Domain
+      - Application
+      - Vendor

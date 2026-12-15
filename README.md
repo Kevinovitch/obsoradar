@@ -23,6 +23,14 @@ Arrêter les services :
 docker compose down
 ```
 
+## Qualité
+
+Style, types, architecture et tests, comme dans la CI :
+
+```bash
+make qa
+```
+
 ## Licence
 
 [MIT](LICENSE)
