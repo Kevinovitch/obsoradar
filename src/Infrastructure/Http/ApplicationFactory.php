@@ -11,13 +11,17 @@ use Slim\Interfaces\RouteCollectorProxyInterface;
 
 final class ApplicationFactory
 {
-    /** @return App<ContainerInterface|null> */
-    public static function create(): App
+    /**
+     * @param string $version SHA git court du code déployé, ou « dev »
+     *
+     * @return App<ContainerInterface|null>
+     */
+    public static function create(string $version): App
     {
         $app = AppFactory::create();
 
-        $app->group('/v1', static function (RouteCollectorProxyInterface $v1): void {
-            $v1->get('/health', HealthController::class)->setName('health');
+        $app->group('/v1', static function (RouteCollectorProxyInterface $v1) use ($version): void {
+            $v1->get('/health', new HealthController($version))->setName('health');
         });
 
         $app->addErrorMiddleware(displayErrorDetails: false, logErrors: true, logErrorDetails: true)
