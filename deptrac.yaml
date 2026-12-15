@@ -15,13 +15,19 @@ deptrac:
       collectors:
         - type: classLike
           value: ^Obsoradar\\Infrastructure\\.*
-    # Toute classe à espace de noms hors du projet : Slim, PSR, Guzzle, AWS…
+    # Seule bibliothèque permise dans le domaine (ADR 0010).
+    - name: Semver
+      collectors:
+        - type: classLike
+          value: ^Composer\\Semver\\.*
+    # Toute autre classe à espace de noms hors du projet : Slim, PSR, Guzzle, AWS…
     - name: Vendor
       collectors:
         - type: classLike
-          value: ^(?!Obsoradar\\).+\\.+
+          value: ^(?!Obsoradar\\|Composer\\Semver\\).+\\.+
   ruleset:
-    Domain: ~
+    Domain:
+      - Semver
     Application:
       - Domain
     Infrastructure:

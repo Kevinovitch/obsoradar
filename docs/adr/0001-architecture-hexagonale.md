@@ -37,7 +37,7 @@ Deptrac vérifie ces règles dans `composer qa`, donc sur chaque PR. Les classes
 
 **Écarts assumés**
 
-- Aucun à ce jour. Autoriser une bibliothèque externe dans le domaine ou l'application demande de modifier `deptrac.yaml` et de le justifier dans un ADR.
+- `composer/semver` est autorisé dans le domaine (ADR 0010). Autoriser une autre bibliothèque externe dans le domaine ou l'application demande de modifier `deptrac.yaml` et de le justifier dans un ADR.
 
 ## Alternatives écartées
 
