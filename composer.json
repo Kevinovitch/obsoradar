@@ -1,0 +1,20 @@
+{
+    "name": "kevinovitch/obsoradar",
+    "description": "Radar d'obsolescence : analyse un lockfile Composer ou npm et en tire un plan de migration priorisé.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "~8.5.0",
+        "bref/bref": "^3.0",
+        "slim/psr7": "^1.8",
+        "slim/slim": "^4.16"
+    },
+    "autoload": {
+        "psr-4": {
+            "Obsoradar\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
