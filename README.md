@@ -37,6 +37,23 @@ Style, types, architecture et tests, comme dans la CI :
 make qa
 ```
 
+## Déploiement
+
+L'API tourne sur AWS Lambda (région `eu-west-3`), derrière API Gateway. Il faut en plus Node.js 24 ou plus récent, AWS CLI v2 et un profil AWS autorisé à déployer.
+
+```bash
+npm ci
+AWS_PROFILE=<profil> make deploy
+```
+
+`make deploy` exige un dépôt sans modification en attente. Il installe les dépendances de production, lance `npx osls deploy`, vérifie que `/v1/health` renvoie le commit déployé, puis remet les dépendances de développement.
+
+Lire les journaux des dix dernières minutes :
+
+```bash
+aws logs tail /aws/lambda/obsoradar-prod-api --since 10m --region eu-west-3 --profile <profil>
+```
+
 ## Licence
 
 [MIT](LICENSE)

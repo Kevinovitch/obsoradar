@@ -1,0 +1,8 @@
+{
+    "name": "obsoradar",
+    "private": true,
+    "license": "MIT",
+    "devDependencies": {
+        "osls": "4.11.0"
+    }
+}
