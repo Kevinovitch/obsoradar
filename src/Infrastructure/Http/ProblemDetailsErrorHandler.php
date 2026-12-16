@@ -7,6 +7,7 @@ namespace Obsoradar\Infrastructure\Http;
 use Psr\Http\Message\ResponseInterface;
 use Slim\Exception\HttpException;
 use Slim\Exception\HttpMethodNotAllowedException;
+use Slim\Exception\HttpUnauthorizedException;
 use Slim\Handlers\ErrorHandler;
 
 /**
@@ -34,14 +35,26 @@ final class ProblemDetailsErrorHandler extends ErrorHandler
             $response = $response->withHeader('Allow', implode(', ', $this->exception->getAllowedMethods()));
         }
 
-        $response->getBody()->write(json_encode([
+        if ($this->exception instanceof HttpUnauthorizedException) {
+            $response = $response->withHeader('WWW-Authenticate', 'Bearer');
+        }
+
+        $problem = [
             'type' => 'about:blank',
             'title' => $response->getReasonPhrase(),
             'status' => $this->statusCode,
             'detail' => $this->exception instanceof HttpException
                 ? $this->exception->getDescription()
                 : self::INTERNAL_ERROR_DETAIL,
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+        ];
+
+        if ($this->exception instanceof UnprocessableRequest) {
+            foreach ($this->exception->errors as $field => $detail) {
+                $problem['errors'][] = ['pointer' => "#/{$field}", 'detail' => $detail];
+            }
+        }
+
+        $response->getBody()->write(json_encode($problem, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
         return $response;
     }

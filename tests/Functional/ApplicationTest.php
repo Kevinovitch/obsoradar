@@ -10,23 +10,16 @@ use Obsoradar\Infrastructure\Http\ProblemDetailsErrorHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\AssertionFailedError;
-use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
-use Slim\App;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
 
 #[CoversClass(ApplicationFactory::class)]
 #[CoversClass(HealthController::class)]
 #[CoversClass(ProblemDetailsErrorHandler::class)]
-final class ApplicationTest extends TestCase
+final class ApplicationTest extends FunctionalTestCase
 {
-    use OpenApiAssertions;
-
-    private const string VERSION = 'abc1234';
-
     public function testLeHealthcheckRepond200(): void
     {
         $response = self::send('GET', '/v1/health');
@@ -37,21 +30,21 @@ final class ApplicationTest extends TestCase
 
     public function testLeHealthcheckAccepteLaVersionDev(): void
     {
-        $response = self::send('GET', '/v1/health', app: ApplicationFactory::create('dev'));
+        $response = self::send('GET', '/v1/health', app: self::app('dev'));
 
         self::assertSame(['status' => 'ok', 'version' => 'dev'], self::decode($response));
     }
 
     public function testUneRouteInconnueRenvoie404(): void
     {
-        $response = self::send('GET', '/v1/inconnue');
+        $response = self::send('GET', '/v1/inconnue', ['Authorization' => self::bearer()]);
 
         self::assertProblem($response, 404, 'Not Found');
     }
 
     public function testUneRouteSansPrefixeRenvoie404(): void
     {
-        $response = self::send('GET', '/health');
+        $response = self::send('GET', '/health', ['Authorization' => self::bearer()]);
 
         self::assertProblem($response, 404, 'Not Found');
     }
@@ -74,7 +67,7 @@ final class ApplicationTest extends TestCase
 
     public function testUneErreurInterneNeFuitPas(): void
     {
-        $app = ApplicationFactory::create(self::VERSION);
+        $app = self::app();
         // Remplace le contrôleur d'une route du contrat par une panne imprévue.
         $app->getRouteCollector()->getNamedRoute('health')->setCallable(
             static fn(): never => throw new RuntimeException('mot de passe secret'),
@@ -94,7 +87,7 @@ final class ApplicationTest extends TestCase
 
     public function testLeFormatNeDependPasDeLEnTeteAccept(): void
     {
-        $response = self::send('GET', '/v1/inconnue', accept: 'text/html');
+        $response = self::send('GET', '/v1/inconnue', ['Authorization' => self::bearer(), 'Accept' => 'text/html']);
 
         self::assertProblem($response, 404, 'Not Found');
     }
@@ -119,38 +112,6 @@ final class ApplicationTest extends TestCase
         $this->expectExceptionMessage($reason);
 
         self::assertResponseMatchesContract($request, $response);
-    }
-
-    /** @param App<ContainerInterface|null>|null $app */
-    private static function send(string $method, string $path, string $accept = '*/*', ?App $app = null): ResponseInterface
-    {
-        $request = (new ServerRequestFactory())->createServerRequest($method, $path)->withHeader('Accept', $accept);
-        $response = ($app ?? ApplicationFactory::create(self::VERSION))->handle($request);
-
-        self::assertResponseMatchesContract($request, $response);
-
-        return $response;
-    }
-
-    private static function assertProblem(ResponseInterface $response, int $status, string $title): void
-    {
-        self::assertSame($status, $response->getStatusCode());
-        self::assertSame('application/problem+json', $response->getHeaderLine('Content-Type'));
-
-        $problem = self::decode($response);
-        self::assertSame('about:blank', $problem['type'] ?? null);
-        self::assertSame($title, $problem['title'] ?? null);
-        self::assertSame($status, $problem['status'] ?? null);
-        self::assertNotEmpty($problem['detail'] ?? null);
-    }
-
-    /** @return array<mixed> */
-    private static function decode(ResponseInterface $response): array
-    {
-        $body = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
-        self::assertIsArray($body);
-
-        return $body;
     }
 
     private static function json(int $status, string $contentType, string $body): ResponseInterface

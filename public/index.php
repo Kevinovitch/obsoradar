@@ -6,6 +6,15 @@ use Obsoradar\Infrastructure\Http\ApplicationFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-$version = getenv('APP_VERSION');
+$env = static function (string $name, string $default = ''): string {
+    $value = getenv($name);
 
-ApplicationFactory::create(is_string($version) && $version !== '' ? $version : 'dev')->run();
+    return is_string($value) && $value !== '' ? $value : $default;
+};
+
+ApplicationFactory::create(
+    version: $env('APP_VERSION', 'dev'),
+    demoEmail: $env('DEMO_EMAIL'),
+    demoPasswordHash: $env('DEMO_PASSWORD_HASH'),
+    jwtSecret: $env('JWT_SECRET'),
+)->run();
