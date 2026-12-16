@@ -1,0 +1,30 @@
+service: obsoradar
+
+provider:
+  name: aws
+  region: eu-west-3
+  stage: prod
+  logRetentionInDays: 7
+  environment:
+    # Sans valeur par défaut : le déploiement échoue si elle manque (ADR 0012).
+    APP_VERSION: ${env:APP_VERSION}
+
+plugins:
+  - ./vendor/bref/bref
+
+functions:
+  api:
+    handler: public/index.php
+    runtime: php-85-fpm
+    memorySize: 1024
+    # API Gateway coupe à 29 secondes.
+    timeout: 28
+    events:
+      - httpApi: 'ANY /v1/{proxy+}'
+
+package:
+  patterns:
+    - '!**'
+    - 'public/**'
+    - 'src/**'
+    - 'vendor/**'
