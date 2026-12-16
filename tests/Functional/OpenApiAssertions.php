@@ -21,7 +21,7 @@ trait OpenApiAssertions
 {
     private static ?ResponseValidator $contract = null;
 
-    private static function assertResponseMatchesContract(ServerRequestInterface $request, ResponseInterface $response): void
+    protected static function assertResponseMatchesContract(ServerRequestInterface $request, ResponseInterface $response): void
     {
         $contract = self::$contract ??= (new ValidatorBuilder())
             ->fromYamlFile(__DIR__ . '/../../openapi.yaml')
@@ -31,8 +31,8 @@ trait OpenApiAssertions
         try {
             $contract->validate($operation, $response);
         } catch (NoPath|NoOperation) {
-            // Route ou méthode absente du contrat : seule une erreur 404 ou 405 est acceptable.
-            self::assertContains($response->getStatusCode(), [404, 405], "Opération absente du contrat : {$operation}");
+            // Route ou méthode absente du contrat : seule une erreur 401, 404 ou 405 est acceptable.
+            self::assertContains($response->getStatusCode(), [401, 404, 405], "Opération absente du contrat : {$operation}");
             self::assertIsProblem($contract, $response);
         } catch (ValidationFailed $exception) {
             $cause = $exception->getPrevious()?->getMessage() ?? '';

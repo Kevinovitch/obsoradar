@@ -8,6 +8,18 @@ provider:
   environment:
     # Sans valeur par défaut : le déploiement échoue si elle manque (ADR 0012).
     APP_VERSION: ${env:APP_VERSION}
+    DEMO_EMAIL: demo@obsoradar.dev
+    # Lus dans SSM par Bref au démarrage de la Lambda (ADR 0013).
+    DEMO_PASSWORD_HASH: bref-ssm:/obsoradar/demo-password-hash
+    JWT_SECRET: bref-ssm:/obsoradar/jwt-secret
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: ssm:GetParameters
+          Resource:
+            - arn:aws:ssm:${aws:region}:${aws:accountId}:parameter/obsoradar/demo-password-hash
+            - arn:aws:ssm:${aws:region}:${aws:accountId}:parameter/obsoradar/jwt-secret
 
 plugins:
   - ./vendor/bref/bref

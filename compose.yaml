@@ -11,6 +11,10 @@ services:
       HANDLER: public/index.php
       # Transmise depuis le shell si elle y est définie (ADR 0012).
       APP_VERSION:
+      DEMO_EMAIL: demo@obsoradar.dev
+      # Secrets lus dans le shell ou dans .env, jamais versionnés (ADR 0013).
+      DEMO_PASSWORD_HASH:
+      JWT_SECRET:
 
   dynamodb:
     # Données en mémoire, joignable depuis l'API sur http://dynamodb:8000.

@@ -8,11 +8,15 @@ info:
     url: https://opensource.org/license/mit
 servers:
   - url: /v1
+# Toute route exige un jeton, sauf celles qui déclarent « security: [] ».
+security:
+  - bearerAuth: []
 paths:
   /health:
     get:
       operationId: getHealth
       summary: État de l'API
+      security: []
       responses:
         '200':
           description: L'API répond.
@@ -22,8 +26,64 @@ paths:
                 $ref: '#/components/schemas/Health'
         default:
           $ref: '#/components/responses/Problem'
+  /auth/token:
+    post:
+      operationId: createToken
+      summary: Échange les identifiants du compte de démo contre un jeton d'accès
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Identifiants acceptés.
+          headers:
+            Cache-Control:
+              description: Le jeton ne doit pas être mis en cache.
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessToken'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
+    Unauthorized:
+      description: Identifiants faux, ou jeton absent, invalide ou expiré.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            enum: [Bearer]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnprocessableContent:
+      description: Champs manquants ou invalides, détaillés dans errors.
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Problem'
+              - type: object
+                required: [errors]
     Problem:
       description: Erreur au format RFC 9457.
       content:
@@ -44,6 +104,33 @@ components:
           description: SHA git court du code déployé, dev hors déploiement.
           pattern: '^([0-9a-f]{7,40}|dev)$'
           example: 2d493a6
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          minLength: 1
+          example: demo@obsoradar.dev
+        password:
+          type: string
+          format: password
+          minLength: 1
+    AccessToken:
+      type: object
+      additionalProperties: false
+      required: [access_token, token_type, expires_in]
+      properties:
+        access_token:
+          type: string
+          description: JWT signé en HS256.
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
+          type: integer
+          description: Durée de validité en secondes.
+          example: 3600
     Problem:
       type: object
       additionalProperties: false
@@ -66,3 +153,19 @@ components:
           type: string
           description: Explication destinée au client, sans détail interne.
           example: The requested resource could not be found. Please verify the URI and try again.
+        errors:
+          type: array
+          description: Champs en cause, présent seulement sur une erreur 422.
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer:
+                type: string
+                description: Pointeur JSON vers le champ, dans le corps de la requête.
+                example: '#/password'
+              detail:
+                type: string
+                example: This field must be a non-empty string.
