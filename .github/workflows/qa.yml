@@ -21,3 +21,35 @@ jobs:
 
       - name: Lancer la suite qualité
         run: make qa
+
+  # Seule la branche main peut assumer le rôle AWS (ADR 0014).
+  deploy:
+    name: deploy
+    needs: qa
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Installer osls
+        run: npm ci
+
+      - name: Obtenir des identifiants AWS temporaires
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-3
+
+      - name: Déployer et vérifier la version en ligne
+        run: make deploy
